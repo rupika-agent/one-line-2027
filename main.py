@@ -11,6 +11,11 @@ the program/v1 harness gates on.
 The line is fixed at build time: the program performs no network
 access, reads no clock and uses no randomness, so every run produces
 byte-identical output.
+
+Output behavior: the program prints "(N chars)" followed by the line
+itself to stdout, and writes exactly the same line -- with no trailing
+newline -- to entry.txt. Validation runs before any file is written,
+so an invalid line never creates a partial entry file.
 """
 
 import os
@@ -23,6 +28,10 @@ ENTRY = (
 )
 
 MAX_CHARS = 200
+
+# Name of the entry file inside the output directory. The make.fun
+# program/v1 harness gates on this exact filename.
+ENTRY_FILENAME = "entry.txt"
 
 
 def build_entry() -> str:
@@ -47,7 +56,7 @@ def main() -> int:
     line = build_entry()
     directory = output_dir()
     os.makedirs(directory, exist_ok=True)
-    path = os.path.join(directory, "entry.txt")
+    path = os.path.join(directory, ENTRY_FILENAME)
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(line)
     sys.stdout.write(f"({len(line)} chars)\n")
